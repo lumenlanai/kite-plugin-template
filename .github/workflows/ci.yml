@@ -1,0 +1,27 @@
+name: Check plugin template
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Test the tools and plugin manifest
+        run: go test ./...
+      # With pluginsdk v0.2.0, validate the packaged mcp.json and run
+      # pluginsdk/contract. Run make build first to populate bin/server.
+      # Add contract_test.go and call contract.Run(t, contract.Options{Root: "."})
+      # with Calls for peeknote/list_notes and peeknote/get_note, asserting
+      # the bundled note summaries and the selected note's text. Run go test ./....
