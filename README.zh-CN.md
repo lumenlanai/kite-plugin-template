@@ -31,8 +31,21 @@ Agent Plugins 1.0 将 `plugin.json` 与 `mcp.json` 放在包根，每份 Skill �
 `toolPrefix` 须匹配 `^[a-z][a-z0-9]{1,15}$`。工具的暴露名是 `<toolPrefix>_<工具名>`，
 最长 48 个字符。
 
-将执行文件放在包根下的 `bin/`。本机服务在 `mcp.json` 里写
-`"command": "./bin/server"`。`command` 是字面路径，相对于包根解析，解析结果须在包根
+`mcp.json` 必须带 `$schema`，顶层只允许 `$schema` 和 `mcpServers`。
+
+```json
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "peeknote": {
+      "type": "stdio",
+      "command": "./bin/server"
+    }
+  }
+}
+```
+
+将执行文件放在包根下的 `bin/`。`command` 是字面路径，相对于包根解析，解析结果须在包根
 内。`args`、`env` 与 `cwd` 可展开 `${PLUGIN_ROOT}` 和 `${PLUGIN_DATA}`。
 省略 `cwd` 时，工作目录为包根。
 

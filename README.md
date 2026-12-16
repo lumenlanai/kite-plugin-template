@@ -34,9 +34,23 @@ The open specification accepts names up to 64 characters and allows periods.
 Kite tool prefixes match `^[a-z][a-z0-9]{1,15}$`. A tool's exposed name is
 `<toolPrefix>_<tool>` and can be up to 48 characters.
 
-Use `bin/` for bundled executables and `"command": "./bin/server"` for
-the local server. `command` is package-relative and remains inside the
-resolved package root. Use `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` in
+`mcp.json` must include `$schema`. The only allowed top-level fields are
+`$schema` and `mcpServers`.
+
+```json
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "peeknote": {
+      "type": "stdio",
+      "command": "./bin/server"
+    }
+  }
+}
+```
+
+Use `bin/` for bundled executables. `command` is package-relative and
+remains inside the resolved package root. Use `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` in
 `args`, `env` or `cwd` for path expansion. The command itself is a
 literal path. The default working directory is the package root.
 
