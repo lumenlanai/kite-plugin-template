@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "peeknote": {
+      "type": "stdio",
+      "command": "./bin/server"
+    }
+  }
+}
