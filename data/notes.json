@@ -1,0 +1,12 @@
+[
+  {
+    "id": "welcome",
+    "title": "Welcome to Peeknote",
+    "text": "Use Peeknote to browse the sample notes included with the plugin."
+  },
+  {
+    "id": "packing-list",
+    "title": "Day hike packing list",
+    "text": "Bring water, a map, a rain jacket, and a snack."
+  }
+]
