@@ -12,8 +12,8 @@ Peeknote 是一个本机只读插件，可以列出并查看编入执行文件�
 - `make dev` 在 `http://127.0.0.1:18792/mcp` 启动 MCP 开发端点，可以调用两个示例工具。
 - `make build` 将本机 stdio 执行文件构建到 `bin/server`。
 - `make package` 将 `linux-amd64`、`linux-arm64`、`darwin-arm64`、
-  `windows-amd64` 和 `any` 的 ZIP 写入 `dist/`。`any` 包提供清单、许可证和
-  Skill，供查看包信息使用。Windows 包也带 `bin/server.exe`，供按 `.exe` 后缀解析的启动器使用。
+  `windows-amd64` 和 `any` 的 ZIP 写入 `dist/`。`any` 包提供清单、许可证、
+  Skill 和图标，供查看包信息使用。Windows 包也带 `bin/server.exe`，供按 `.exe` 后缀解析的启动器使用。
 
 用 `peeknote_list_notes` 列出笔记 ID 和标题，再将选中的 ID 传给
 `peeknote_get_note` 查看正文。插件详情中的状态卡片读取列表工具返回的状态字段。
@@ -48,6 +48,16 @@ Agent Plugins 1.0 将 `plugin.json` 与 `mcp.json` 放在包根，每份 Skill �
 将执行文件放在包根下的 `bin/`。`command` 是字面路径，相对于包根解析，解析结果须在包根
 内。`args`、`env` 与 `cwd` 可展开 `${PLUGIN_ROOT}` 和 `${PLUGIN_DATA}`。
 省略 `cwd` 时，工作目录为包根。
+
+## 插件图标
+
+云鸢只识别包根下的 `assets/icon.png` 和 `assets/icon.svg`。如果包带图标，
+PNG 必须提供，SVG 可选。每个文件不得超过 256 KiB。PNG 的宽高均须在
+16–1024 像素之间，建议使用 512 × 512 的正方形画布，四周留白。
+SVG 不得包含脚本、事件属性或外部引用。
+
+图标显示在浅色底上。没有图标时，云鸢显示插件名称的第一个字。
+运行 `make package` 后，用 `make check` 校验包内图标。
 
 ## 进程协议与出站主机
 
