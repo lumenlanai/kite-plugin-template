@@ -13,7 +13,7 @@ Use Go 1.26.12 or newer. Packaging also uses a POSIX shell, Make, jq and zip.
 - Run `make build` to build the local stdio executable at `bin/server`.
 - Run `make package` to write ZIPs for `linux-amd64`, `linux-arm64`,
   `darwin-arm64` and `windows-amd64` to `dist/`. The `any` ZIP contains
-  the manifests, license and Skill for package inspection. Windows includes a
+  the manifests, license, Skill and icons for package inspection. Windows includes a
   `bin/server.exe` companion for launchers that resolve the `.exe` suffix.
 
 Use `peeknote_list_notes` to get the note IDs and titles, then
@@ -53,6 +53,18 @@ Use `bin/` for bundled executables. `command` is package-relative and
 remains inside the resolved package root. Use `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` in
 `args`, `env` or `cwd` for path expansion. The command itself is a
 literal path. The default working directory is the package root.
+
+## Plugin icons
+
+Kite recognizes `assets/icon.png` and `assets/icon.svg` in the package root.
+If you include an icon, the PNG is required and the SVG is optional. Each
+file can be at most 256 KiB. The PNG must be 16–1024 pixels wide and high.
+Use a 512 × 512 canvas with padding around the artwork for best results.
+SVG files cannot contain scripts, event attributes or external references.
+
+Kite displays the icon on a light background. If the package has no icon,
+Kite displays the first character of the plugin name. Run `make check` after
+`make package` to validate the packaged icons.
 
 ## Protocol and host rules
 
