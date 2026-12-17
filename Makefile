@@ -41,6 +41,8 @@ check:
 	name=$$(jq -er .name plugin.json); \
 	version=$$(jq -er .version plugin.json); \
 	for platform in $(PLATFORMS) any; do \
-		set -- "$$@" "dist/$$name-$$version-$$platform.zip"; \
-	done; \
-	$(GO) run ./cmd/checkicon "$$@"
+		entries=$$(unzip -Z -1 "dist/$$name-$$version-$$platform.zip"); \
+		if printf '%s\n' "$$entries" | grep -Fxq assets/icon.svg; then \
+			printf '%s\n' "$$entries" | grep -Fxq assets/icon.png; \
+		fi; \
+	done
