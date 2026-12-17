@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"testing"
 
 	"github.com/lumenlanai/kite/pluginsdk/manifest"
@@ -10,17 +11,10 @@ import (
 )
 
 func TestPluginManifest(t *testing.T) {
-	// The v0.1.0 SDK requires its legacy command syntax. Use a fixture to
-	// validate plugin.json independently of the packaged server config.
-	config := []byte(`{
-	  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
-	  "mcpServers": {
-	    "peeknote": {
-	      "type": "stdio",
-	      "command": "${PLUGIN_ROOT}/bin/server"
-	    }
-	  }
-	}`)
+	config, err := os.ReadFile("mcp.json")
+	if err != nil {
+		t.Fatal(err)
+	}
 	parsed, err := manifest.Parse(manifestJSON, config)
 	if err != nil {
 		t.Fatal(err)
