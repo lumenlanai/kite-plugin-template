@@ -1,7 +1,7 @@
 GO ?= go
 PLATFORMS := linux-amd64 linux-arm64 darwin-arm64 windows-amd64
 
-.PHONY: dev build package
+.PHONY: dev build package check
 
 dev:
 	$(GO) run . -dev
@@ -24,6 +24,7 @@ package:
 		mkdir -p "$$bundle"; \
 		cp plugin.json mcp.json LICENSE "$$bundle/"; \
 		cp -R skills "$$bundle/"; \
+		if [ -d assets ]; then cp -R assets "$$bundle/"; fi; \
 		if [ "$$platform" != any ]; then \
 			os=${platform%-*}; arch=${platform#*-}; \
 			mkdir "$$bundle/bin"; \
@@ -34,3 +35,12 @@ package:
 		(cd "$$bundle" && zip -q -r "$$archive" .); \
 		mv "$$archive" "$$output/"; \
 	done
+
+check:
+	@set -eu; \
+	name=$$(jq -er .name plugin.json); \
+	version=$$(jq -er .version plugin.json); \
+	for platform in $(PLATFORMS) any; do \
+		set -- "$$@" "dist/$$name-$$version-$$platform.zip"; \
+	done; \
+	$(GO) run ./cmd/checkicon "$$@"

@@ -22,3 +22,7 @@ jobs:
         run: make build
       - name: Test the tools, manifest and stdio contract
         run: go test ./...
+      - name: Package the sample plugin
+        run: make package
+      - name: Check icons in the packaged ZIPs
+        run: make check
