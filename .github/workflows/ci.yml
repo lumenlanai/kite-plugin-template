@@ -26,11 +26,6 @@ jobs:
           node-version: '22'
       - name: Build the sample app view
         run: make ui
-      - name: TEMP upload the built view
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: built-view
-          path: com.lumenlan.kite/ui/main.html
       - name: Build the local plugin server
         run: make build
       - name: Test the tools, manifest and stdio contract
