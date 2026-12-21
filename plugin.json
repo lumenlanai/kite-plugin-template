@@ -8,7 +8,7 @@
   "repository": "https://github.com/lumenlanai/kite-plugin-template",
   "extensions": {
     "com.lumenlan.kite": {
-      "protocol": "1.0",
+      "protocol": "1.1",
       "toolPrefix": "peeknote",
       "displayName": {"zh": "示例笔记", "en": "Sample notes"},
       "category": "other",
@@ -32,7 +32,19 @@
           "title": {"zh": "示例笔记", "en": "Sample notes"},
           "tool": "list_notes"
         }
-      ]
+      ],
+      "app": {
+        "views": [
+          {
+            "name": "main",
+            "file": "com.lumenlan.kite/ui/main.html",
+            "title": {"zh": "示例笔记", "en": "Sample notes"}
+          }
+        ],
+        "entry": "main",
+        "uses": ["self:*"],
+        "nav": {"default": "shown"}
+      }
     }
   }
 }

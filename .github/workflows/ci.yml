@@ -18,11 +18,19 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+        with:
+          version: '9.15.0'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Build the sample app view
+        run: make ui
       - name: Build the local plugin server
         run: make build
       - name: Test the tools, manifest and stdio contract
         run: go test ./...
       - name: Package the sample plugin
         run: make package
-      - name: Check icons in the packaged ZIPs
+      - name: Check the app view and the packaged icons
         run: make check

@@ -1,0 +1,19 @@
+{
+  "name": "peeknote-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Peeknote 示例应用的界面源码，构建成单个 HTML 文件。",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@lumenlanai/kite-app-ui": "https://github.com/lumenlanai/kite/releases/download/v0.51.0/kite-app-ui-0.51.0.tgz",
+    "vue": "^3.5.42"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.3",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}
