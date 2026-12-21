@@ -1,2 +1,4 @@
 /bin/
 /dist/
+/ui/node_modules/
+/com.lumenlan.kite/ui/

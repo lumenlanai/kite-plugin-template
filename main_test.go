@@ -28,6 +28,11 @@ func TestPluginManifest(t *testing.T) {
 		parsed.Cards[0].Kind != "status" || parsed.Cards[0].Tool != "list_notes" {
 		t.Fatalf("unexpected status card: %+v", parsed.Cards)
 	}
+	if parsed.App == nil || parsed.App.Entry != "main" || len(parsed.App.Views) != 1 ||
+		parsed.App.Views[0].File != "com.lumenlan.kite/ui/main.html" ||
+		len(parsed.App.Uses) != 1 || parsed.App.Uses[0] != "self:*" {
+		t.Fatalf("unexpected app section: %+v", parsed.App)
+	}
 }
 
 func TestPeeknoteReadsBundledNotes(t *testing.T) {

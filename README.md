@@ -8,10 +8,13 @@ embedded in the executable. It works offline with no credentials.
 ## Run and package
 
 Use Go 1.26.12 or newer. Packaging also uses a POSIX shell, Make, jq and zip.
+Building the sample app view also needs Node.js 22 and pnpm 9.
 
-- Run `make dev` to try the two tools over MCP at `http://127.0.0.1:18792/mcp`.
+- Run `make ui` to build the sample app view into `com.lumenlan.kite/ui/main.html`.
+- Run `make dev` to build the view and try the two tools over MCP at
+  `http://127.0.0.1:18792/mcp`. Open `http://127.0.0.1:18792/app/` to preview the app.
 - Run `make build` to build the local stdio executable at `bin/server`.
-- Run `make package` to write ZIPs for `linux-amd64`, `linux-arm64`,
+- Run `make package` to build the view and write ZIPs for `linux-amd64`, `linux-arm64`,
   `darwin-arm64` and `windows-amd64` to `dist/`. The `any` ZIP contains
   the manifests, license, Skill and icons for package inspection. Windows includes a
   `bin/server.exe` companion for launchers that resolve the `.exe` suffix.
@@ -83,6 +86,74 @@ When the stdio concurrency limit is reached, the SDK responds with JSON-RPC
 `-32001`. Kite records the call as undispatched (`plugin_unavailable` with
 `retryAfterSec: 1`) and can retry it. The SDK handles this response before
 calling the plugin's handler.
+
+## Build an app
+
+An app is a plugin package with a view. Set `protocol` to `1.1` and add an `app`
+section to `extensions["com.lumenlan.kite"]` in `plugin.json`:
+
+```json
+"app": {
+  "views": [{"name": "main", "file": "com.lumenlan.kite/ui/main.html",
+             "title": {"zh": "示例笔记", "en": "Sample notes"}}],
+  "entry": "main",
+  "uses": ["self:*"],
+  "nav": {"default": "shown"}
+}
+```
+
+- **One file, no network.** Each view is a single self-contained HTML file of at most
+  2 MiB under `com.lumenlan.kite/ui/`. Scripts and styles are inlined and images use
+  `data:` addresses. The view runs in an isolated frame that cannot reach any network
+  address, so external `src=` and `href=` are rejected. Start from the sample source
+  in `ui/`: `make ui` builds it with Vite and `vite-plugin-singlefile`.
+- **Only your own tools.** `uses` lists the tools the view may call: `self:*` or the
+  names of your own non-internal tools. A third-party app cannot list core tools or
+  other plugins' tools. Every tool the view uses needs a `risk` and zh/en labels.
+  The view calls a tool by its manifest name, for example `list_notes`. Anything that
+  is not read-only asks the user to confirm first.
+- **Preview.** Run `make dev` and open `http://127.0.0.1:18792/app/`. The page hosts your
+  view the way Kite does, forwards its tool calls to your plugin, asks for confirmation
+  in the browser, and has a button to switch between light and dark.
+- **Check.** `make check` runs the contract suite, including the app checks: every view
+  file exists, is valid UTF-8 HTML, is at most 2 MiB and loads nothing external, and
+  `uses` expands to tools that have a risk and labels. It also verifies that the
+  built view exists and its root element carries `data-kite-ui`.
+
+## Match the Kite style
+
+Apps built with the Kite app UI library (`@lumenlanai/kite-app-ui`) look like part of
+Kite, follow its light/dark theme and language, and still render when previewed on
+their own. The sample depends on the library's source at `release/v0.51.0`, and the lockfile
+pins the exact commit.
+
+Requirements (the directory review applies them). Items marked **checked** are
+reported automatically by the contract suite:
+
+1. Take colors, font sizes, corner radii and shadows only from tokens (`--k-*` or the
+   standard host variables), and stay readable in both themes. **Checked:** more than
+   20 hard-coded color constants in a view produce a warning. Token definitions and
+   `var()` fallbacks do not count.
+2. Do not draw anything that looks like Kite's own interface: the top bar,
+   confirmation cards, the "waiting for you" list or the sign-in box. Never ask for a
+   password or key inside an app.
+3. Show feedback in floating toasts (`KToast`) instead of inserting it into the page;
+   open create and edit forms in dialogs; scroll long lists only inside the table body,
+   with paging or lazy loading; do not show internal IDs or tool names.
+4. Do not load external fonts, images or scripts. **Checked:** an external `src=` or
+   `href=` is an error.
+5. Use at least 12px text and click targets of at least 28×28px, and keep the view
+   reachable by keyboard (tab order, Esc closes a dialog).
+
+Recommendations:
+
+- Prefer the library's components. To customize, wrap a component and change it with
+  tokens instead of overriding its inner class names, so upgrades do not break it.
+- Keep brand colors to the app's own icon and a few accents; use `--k-accent` as the
+  main color.
+- Use `KRail` for more than three navigation entries; a one-screen app needs no
+  side rail.
+- Follow Kite's copy rules: say only what users can see or get, not how it works.
 
 ## Package an existing MCP service
 
