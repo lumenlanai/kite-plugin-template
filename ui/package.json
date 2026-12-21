@@ -8,7 +8,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@lumenlanai/kite-app-ui": "github:lumenlanai/kite#release/v0.51.0&path:/web/packages/kite-app-ui",
+    "@lumenlanai/kite-app-ui": "https://github.com/lumenlanai/kite/releases/download/v0.51.0/kite-app-ui-0.51.0.tgz",
     "vue": "^3.5.42"
   },
   "devDependencies": {
