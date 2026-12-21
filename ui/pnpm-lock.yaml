@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@lumenlanai/kite-app-ui':
-        specifier: github:lumenlanai/kite#release/v0.51.0&path:/web/packages/kite-app-ui
-        version: https://codeload.github.com/lumenlanai/kite/tar.gz/b436211b42ec93f543811fe86e66f7e6b46cdda2#path:/web/packages/kite-app-ui(vue@3.5.48)
+        specifier: https://github.com/lumenlanai/kite/releases/download/v0.51.0/kite-app-ui-0.51.0.tgz
+        version: https://github.com/lumenlanai/kite/releases/download/v0.51.0/kite-app-ui-0.51.0.tgz(vue@3.5.48)
       vue:
         specifier: ^3.5.42
         version: 3.5.48
@@ -203,8 +203,8 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@lumenlanai/kite-app-ui@https://codeload.github.com/lumenlanai/kite/tar.gz/b436211b42ec93f543811fe86e66f7e6b46cdda2#path:/web/packages/kite-app-ui':
-    resolution: {path: /web/packages/kite-app-ui, tarball: https://codeload.github.com/lumenlanai/kite/tar.gz/b436211b42ec93f543811fe86e66f7e6b46cdda2}
+  '@lumenlanai/kite-app-ui@https://github.com/lumenlanai/kite/releases/download/v0.51.0/kite-app-ui-0.51.0.tgz':
+    resolution: {tarball: https://github.com/lumenlanai/kite/releases/download/v0.51.0/kite-app-ui-0.51.0.tgz}
     version: 0.51.0
     peerDependencies:
       vue: ^3.5.0
@@ -590,7 +590,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@lumenlanai/kite-app-ui@https://codeload.github.com/lumenlanai/kite/tar.gz/b436211b42ec93f543811fe86e66f7e6b46cdda2#path:/web/packages/kite-app-ui(vue@3.5.48)':
+  '@lumenlanai/kite-app-ui@https://github.com/lumenlanai/kite/releases/download/v0.51.0/kite-app-ui-0.51.0.tgz(vue@3.5.48)':
     dependencies:
       vue: 3.5.48
 

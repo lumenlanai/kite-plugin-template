@@ -24,13 +24,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-      - name: TEMP regenerate the lockfile
-        run: pnpm --dir ui install --lockfile-only
-      - name: TEMP upload the lockfile
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ui-lockfile
-          path: ui/pnpm-lock.yaml
       - name: Build the sample app view
         run: make ui
       - name: Build the local plugin server
