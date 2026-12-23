@@ -1,0 +1,67 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "example-connect",
+  "version": "1.0.0",
+  "description": "Read the account of an example service.",
+  "author": {"name": "Lumenlan"},
+  "license": "Apache-2.0",
+  "repository": "https://github.com/lumenlanai/kite-plugin-template",
+  "extensions": {
+    "com.lumenlan.kite": {
+      "protocol": "1.2",
+      "toolPrefix": "example",
+      "displayName": {"zh": "示例账号", "en": "Example account"},
+      "category": "other",
+      "hosts": ["api.example.com"],
+      "connect": {
+        "site": {"id": "example", "name": {"zh": "示例服务", "en": "Example service"}},
+        "methods": [
+          {
+            "id": "key",
+            "type": "secret",
+            "label": {"zh": "填密钥", "en": "Use a key"},
+            "help": {"zh": "为云鸢单独建一把密钥。", "en": "Create a key just for Kite."},
+            "guide": {
+              "ways": [
+                {
+                  "title": {"zh": "手动", "en": "By hand"},
+                  "steps": [
+                    {
+                      "text": {"zh": "登录示例服务，打开「密钥」页。", "en": "Sign in to Example service and open Keys."},
+                      "link": {"label": {"zh": "打开密钥页", "en": "Open Keys"}, "url": "https://example.com/settings/keys"}
+                    },
+                    {
+                      "text": {"zh": "点「新建密钥」，勾上下面这项权限。", "en": "Select New key and grant this permission."},
+                      "code": {"zh": "account:read", "en": "account:read"}
+                    },
+                    {
+                      "text": {"zh": "复制密钥，填到这个页面。", "en": "Copy the key and enter it on this page."}
+                    }
+                  ]
+                }
+              ]
+            },
+            "credentialType": "api_key",
+            "fields": [
+              {"key": "key", "label": {"zh": "密钥", "en": "Key"}, "secret": true, "vaultField": "secret"}
+            ],
+            "delivery": {
+              "mode": "proxy",
+              "hosts": ["api.example.com"],
+              "header": {"name": "Authorization", "prefix": "Bearer ", "field": "key"}
+            },
+            "account": {"url": "https://api.example.com/v1/me", "field": "name"}
+          }
+        ]
+      },
+      "tools": {
+        "get_account": {
+          "server": "example",
+          "risk": "read",
+          "label": {"zh": "查看账号", "en": "Get account"},
+          "role": "health"
+        }
+      }
+    }
+  }
+}

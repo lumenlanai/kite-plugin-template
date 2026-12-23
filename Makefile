@@ -18,6 +18,8 @@ dev: ui
 build:
 	mkdir -p bin
 	$(GO) build -trimpath -o bin/server .
+	mkdir -p examples/connect/bin
+	$(GO) build -trimpath -o examples/connect/bin/server ./examples/connect
 	@if [ "$$($(GO) env GOOS)" = windows ]; then cp bin/server bin/server.exe; fi
 
 package: ui

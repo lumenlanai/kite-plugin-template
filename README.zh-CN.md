@@ -75,6 +75,61 @@ SVG 不得包含脚本、事件属性或外部引用。
 stdio 并发达到上限时，SDK 在执行处理函数前自动返回 JSON-RPC `-32001`。
 云鸢将调用记为未送达（`plugin_unavailable`，`retryAfterSec: 1`），稍后可以重试。
 
+## 连接账号（协议 1.2）
+
+插件要用户在某个网站的账号时，在清单里声明 `connect`。完整示例在
+[`examples/connect/`](examples/connect/)：填一把密钥、由云鸢代发请求、带一份连接教程。
+`make build` 后 `go test ./...` 会连同它一起跑契约检查。示例里的 `api.example.com` 是占位地址。
+
+```json
+"protocol": "1.2",
+"hosts": ["api.example.com"],
+"connect": {
+  "site": {"id": "example", "name": {"zh": "示例服务", "en": "Example service"}},
+  "methods": [{
+    "id": "key", "type": "secret", "label": {"zh": "填密钥", "en": "Use a key"},
+    "credentialType": "api_key",
+    "fields": [{"key": "key", "label": {"zh": "密钥", "en": "Key"}, "secret": true, "vaultField": "secret"}],
+    "delivery": {"mode": "proxy", "hosts": ["api.example.com"],
+                 "header": {"name": "Authorization", "prefix": "Bearer ", "field": "key"}},
+    "account": {"url": "https://api.example.com/v1/me", "field": "name"}
+  }]
+}
+```
+
+（连接教程 `guide` 的写法见示例清单。）
+
+### 清单怎么写
+
+- `methods` 写 1–3 种，第一种是推荐的。`type` 是 `secret`（填密钥）或 `oauth`（授权登录）。
+  1.2 里不再写 `credentials` 和 `policyHint`。
+- `delivery.mode` 优先用 `proxy`。`delivery.hosts` 只列真正要带密钥访问的主机，写完整主机名，
+  并且都要出现在清单的 `hosts` 里。同一插件的远端服务要用这份密钥时，它的主机也要列上。
+- `account` 是保存前用来验证密钥的 GET 地址，`field` 指向返回里的账号名。
+- `guide`：1–3 种做法，快的在前；每种 1–12 步，每步一句话，可带一个 https 链接和一段可复制的
+  代码。中英文都要写，整份不超过 32 KiB。
+
+### 权限一次给全
+
+教程按**全部工具**列齐权限，名称以官方为准；不引导用主账号密钥，也不引导给整个账号的管理员
+权限；授权登录的 `scopes` 同样一次要齐。
+
+### 代发请求
+
+- 用当前这次调用的 `ctx` 建客户端和请求：`server.Transport(ctx)`，`CheckRedirect` 返回
+  `http.ErrUseLastResponse`。不要自己设 `Authorization` 或清单里声明的请求头。
+- 只能访问 `delivery.hosts` 里的主机，https、443 端口。重定向原样返回；带签名的下载地址自己取，
+  不带密钥。
+- 请求体至多 1 MiB，响应解码后至多 4 MiB；同时至多 8 个请求，每次调用共 200 个。翻页或并发可能
+  超过时要排队。
+- 对方回 401 或 403 时返回插件自己的错误码；403 表示缺权限（`ops_permission_denied`）。
+- `make dev` 时密钥从环境变量 `KITE_DEVHOST_TOKEN` 读。此时插件和开发工具在同一个进程里，请用测试账号。
+
+### 保证范围
+
+宿主不把密钥交给插件。它**不防**插件代码自己混用在途调用的票据、在本次调用里借密钥的权限做别的事，
+或从用宿主认不出的编码回显密钥的响应里读出它。同一用户下的本机进程之间没有隔离。
+
 ## 做一个应用
 
 应用就是带界面的插件包。把 `protocol` 设为 `1.1`，在 `plugin.json` 的
