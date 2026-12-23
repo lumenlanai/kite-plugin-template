@@ -87,6 +87,74 @@ When the stdio concurrency limit is reached, the SDK responds with JSON-RPC
 `retryAfterSec: 1`) and can retry it. The SDK handles this response before
 calling the plugin's handler.
 
+## Connect an account (protocol 1.2)
+
+A plugin that needs the user's account on some site declares `connect` in its
+manifest. A complete example lives in [`examples/connect/`](examples/connect/):
+the user enters a key, Kite sends the requests, and a guide explains how to get
+the key. After `make build`, `go test ./...` runs its contract check too. Its
+`api.example.com` is a placeholder.
+
+```json
+"protocol": "1.2",
+"hosts": ["api.example.com"],
+"connect": {
+  "site": {"id": "example", "name": {"zh": "示例服务", "en": "Example service"}},
+  "methods": [{
+    "id": "key", "type": "secret", "label": {"zh": "填密钥", "en": "Use a key"},
+    "credentialType": "api_key",
+    "fields": [{"key": "key", "label": {"zh": "密钥", "en": "Key"}, "secret": true, "vaultField": "secret"}],
+    "delivery": {"mode": "proxy", "hosts": ["api.example.com"],
+                 "header": {"name": "Authorization", "prefix": "Bearer ", "field": "key"}},
+    "account": {"url": "https://api.example.com/v1/me", "field": "name"}
+  }]
+}
+```
+
+(The example manifest also shows a `guide`.)
+
+### Writing the manifest
+
+- List 1–3 `methods`, the recommended one first. `type` is `secret` (enter a key)
+  or `oauth` (sign in). Protocol 1.2 has no `credentials` or `policyHint`.
+- Prefer `delivery.mode` `proxy`. `delivery.hosts` lists only the hosts that need
+  the key, as full host names that also appear in the manifest's `hosts`. Include
+  the host of the plugin's own remote service if it uses the same key.
+- `account` is a GET address used to check the key before saving it; `field`
+  points at the account name in the reply.
+- `guide`: 1–3 ways, the quickest first; 1–12 steps each, one sentence per step,
+  optionally with an https link and code to copy. Write both Chinese and English;
+  32 KiB at most.
+
+### Ask for every permission at once
+
+The guide lists the permissions for **all** tools, using the official names. Do
+not lead users to use the main account's key or to grant administrator rights
+over the whole account. An `oauth` method's `scopes` are likewise asked for in
+one go.
+
+### Sending requests
+
+- Build the client and the request from the `ctx` of the current call:
+  `server.Transport(ctx)`, with `CheckRedirect` returning
+  `http.ErrUseLastResponse`. Do not set `Authorization` or the declared header.
+- Only the hosts in `delivery.hosts`, over https on port 443. Redirects come back
+  as they are; fetch a signed download address yourself, without the key.
+- A request body of up to 1 MiB and a decoded response of up to 4 MiB; 8
+  requests at a time and 200 per call. Queue work that could exceed this.
+- Return your own error code for 401 and 403; a 403 means a missing permission
+  (`ops_permission_denied`).
+- With `make dev`, the key is read from `KITE_DEVHOST_TOKEN`. The plugin then
+  runs in the same process as the development host, so use a test account.
+
+### What this covers
+
+The host does not give the key to the plugin. It does **not** stop plugin code
+from mixing up the tickets of calls in flight, from using the key's permissions
+for something else during a call, or from reading it out of a response that
+echoes it in a form the host does not recognise. Local processes of the same
+user are not isolated from each other.
+
 ## Build an app
 
 An app is a plugin package with a view. Set `protocol` to `1.1` and add an `app`

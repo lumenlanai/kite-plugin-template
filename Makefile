@@ -18,6 +18,8 @@ dev: ui
 build:
 	mkdir -p bin
 	$(GO) build -trimpath -o bin/server .
+	mkdir -p examples/connect/bin
+	$(GO) build -trimpath -o examples/connect/bin/server ./examples/connect
 	@if [ "$$($(GO) env GOOS)" = windows ]; then cp bin/server bin/server.exe; fi
 
 package: ui
@@ -36,7 +38,7 @@ package: ui
 		cp -R com.lumenlan.kite "$$bundle/"; \
 		if [ -d assets ]; then cp -R assets "$$bundle/"; fi; \
 		if [ "$$platform" != any ]; then \
-			os=${platform%-*}; arch=${platform#*-}; \
+			os=$${platform%-*}; arch=$${platform#*-}; \
 			mkdir "$$bundle/bin"; \
 			CGO_ENABLED=0 GOOS="$$os" GOARCH="$$arch" $(GO) build -trimpath -o "$$bundle/bin/server" .; \
 			if [ "$$os" = windows ]; then cp "$$bundle/bin/server" "$$bundle/bin/server.exe"; fi; \
